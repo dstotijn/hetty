@@ -13,6 +13,12 @@ func gunzipResponseBody(res *http.Response) error {
 		return nil
 	}
 
+	if res.Body == nil || res.Body == http.NoBody || res.ContentLength == 0 ||
+		(res.Request != nil && res.Request.Method == http.MethodHead) ||
+		res.StatusCode == http.StatusNoContent || res.StatusCode == http.StatusNotModified {
+		return nil
+	}
+
 	gzipReader, err := gzip.NewReader(res.Body)
 	if err != nil {
 		return fmt.Errorf("proxy: could not create gzip reader: %w", err)
